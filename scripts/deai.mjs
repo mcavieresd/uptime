@@ -70,7 +70,11 @@ const EDITS = [
   ['ALWAYS LIVE', TAGLINE_LIVE, { optional: true }],
 
   // d) Pulido del envoltorio (head + splash de carga)
-  ['<html>', '<html lang="es">'],
+  // OJO: lang solo en el documento EXTERNO. El <html> del template vive dentro
+  // de un string JSON con comillas escapadas; inyectarle comillas crudas rompe
+  // el JSON. Por eso usamos un ancla con saltos de línea reales (solo existe en
+  // el HTML externo; el template está minificado dentro del JSON).
+  ['<!DOCTYPE html>\n<html>\n<head>', '<!DOCTYPE html>\n<html lang="es">\n<head>'],
   ['<title>Bundled Page</title>', HEAD],
   ['Unpacking...', 'Cargando…'],
   // Mensajes de estado del cargador (parpadean en la esquina durante la carga)
@@ -106,6 +110,21 @@ for (const probe of ['#00D451', '#00B546', '0,212,81', 'ALWAYS', 'Bundled Page',
 if (leftovers.length) {
   console.error('⚠  Quedan rastros sin transformar:', leftovers.join(', '));
   failed = true;
+}
+
+// Red de seguridad crítica: los islotes JSON del bundler deben seguir siendo
+// JSON válido. Si un reemplazo metió comillas crudas u otra cosa que rompe el
+// parseo, el sitio mostraría "Error al cargar". Abortamos antes de escribir.
+for (const t of ['manifest', 'ext_resources', 'template']) {
+  const m = html.match(new RegExp(`<script type="__bundler/${t}">([\\s\\S]*?)</script>`));
+  if (!m) continue;
+  try {
+    JSON.parse(m[1]);
+    console.log(`✓ JSON "${t}" válido`);
+  } catch (e) {
+    console.error(`✗ JSON "${t}" INVÁLIDO: ${e.message}`);
+    failed = true;
+  }
 }
 
 if (failed) {
