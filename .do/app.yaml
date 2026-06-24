@@ -1,0 +1,20 @@
+# DigitalOcean App Platform — Static Site spec
+# Docs: https://docs.digitalocean.com/products/app-platform/reference/app-spec/
+#
+# Sitio estático sin build: App Platform sirve el contenido de source_dir tal
+# cual (index.html ya viene generado). catchall_document hace que cualquier ruta
+# desconocida caiga en index.html (el sitio rutea por hash en el cliente).
+#
+# Antes de usar con `doctl apps create --spec .do/app.yaml` completa "repo".
+# Si creas la app por el dashboard, este archivo es solo referencia.
+name: uptime
+region: nyc
+static_sites:
+  - name: uptime-web
+    github:
+      repo: TU_USUARIO/uptime-site   # <-- cámbialo por tu repo de GitHub
+      branch: main
+      deploy_on_push: true
+    source_dir: /
+    index_document: index.html
+    catchall_document: index.html

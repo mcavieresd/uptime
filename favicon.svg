@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="UPTIME">
+  <rect width="64" height="64" rx="14" fill="#0A0A0A"/>
+  <g transform="translate(32 27)" fill="none" stroke="#22B36B" stroke-width="6" stroke-linecap="round">
+    <path d="M-16 0 A16 16 0 0 1 16 0"/>
+    <path d="M-9 7 A9 9 0 0 1 9 7"/>
+  </g>
+  <circle cx="32" cy="46" r="3.8" fill="#22B36B"/>
+</svg>
